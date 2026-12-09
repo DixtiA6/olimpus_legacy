@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Cabecera Ejecutiva del Atleta / Administrador -->
+<div class="card card-olympus p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar-circle {% if perfil.rol == 'administrador' or user.is_superuser %}avatar-neon{% endif %}">
+                {{ user.first_name|slice:":1"|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+            </div>
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h3 class="fw-bold mb-0">{{ user.first_name|default:user.username }} {{ user.last_name }}</h3>
+                    {% if perfil.rol == 'administrador' or user.is_superuser %}
+                        <span class="badge badge-neon"><i class="bi bi-shield-fill-check me-1"></i>ADMINISTRADOR</span>
+                    {% else %}
+                        <span class="badge bg-secondary text-uppercase">{{ perfil.get_rol_display }}</span>
+                    {% endif %}
+                    <span class="badge badge-neon-outline text-uppercase">
+                        <i class="bi bi-lightning-charge-fill text-neon me-1"></i>Nivel: {{ perfil.get_nivel_fisico_display }}
+                    </span>
+                </div>
+                <p class="text-secondary small mb-0">
+                    <i class="bi bi-person-badge me-1"></i>@{{ user.username }}
+                    {% if user.email %} · <i class="bi bi-envelope me-1"></i>{{ user.email }}{% endif %}
+                    {% if perfil.telefono %} · <i class="bi bi-telephone me-1"></i>{{ perfil.telefono }}{% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Accesos Rápidos -->
+        <div class="d-flex flex-wrap gap-2">
+            {% if perfil.rol == 'administrador' or user.is_superuser %}
+                <a href="{% url 'panel_admin' %}" class="btn btn-neon btn-sm">
+                    <i class="bi bi-sliders2 me-1"></i> Panel Admin
+                </a>
+            {% endif %}
+            <a href="#seccion-rutinas" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Nueva Rutina
+            </a>
+            <a href="#seccion-sesiones" class="btn btn-outline-secondary text-light btn-sm">
+                <i class="bi bi-stopwatch me-1"></i> Registrar Sesión
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjetas KPI con Iconografía -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-olympus kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-secondary small text-uppercase fw-semibold">Sesiones Totales</span>
+                    <h2 class="fw-bold text-info mt-1 mb-0">{{ total_sesiones }}</h2>
+                    <small class="text-secondary" style="font-size: 0.75rem;">Entrenamientos completados</small>
+                </div>
+                <div class="icon-box bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                    <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-olympus kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-secondary small text-uppercase fw-semibold">Horas Entrenadas</span>
+                    <h2 class="fw-bold text-neon mt-1 mb-0">{{ total_horas }} <span class="fs-6 fw-normal">hrs</span></h2>
+                    <small class="text-secondary" style="font-size: 0.75rem;">Tiempo acumulado activo</small>
+                </div>
+                <div class="icon-box icon-box-neon">
+                    <i class="bi bi-fire"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-olympus kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-secondary small text-uppercase fw-semibold">Rutinas Activas</span>
+                    <h2 class="fw-bold text-success mt-1 mb-0">{{ rutinas.count }}</h2>
+                    <small class="text-secondary" style="font-size: 0.75rem;">Planes estructurados</small>
+                </div>
+                <div class="icon-box bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-olympus kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-secondary small text-uppercase fw-semibold">Último Peso</span>
+                    <h2 class="fw-bold text-light mt-1 mb-0">
+                        {% if ultimo_progreso and ultimo_progreso.peso_corporal %}
+                            {{ ultimo_progreso.peso_corporal }} <span class="fs-6 fw-normal">kg</span>
+                        {% else %}
+                            --
+                        {% endif %}
+                    </h2>
+                    <small class="{% if diferencia_peso and diferencia_peso < 0 %}text-success{% elif diferencia_peso and diferencia_peso > 0 %}text-neon{% else %}text-secondary{% endif %}" style="font-size: 0.75rem;">
+                        {% if diferencia_peso is not None %}
+                            {% if diferencia_peso > 0 %}+{{ diferencia_peso }} kg vs anterior{% else %}{{ diferencia_peso }} kg vs anterior{% endif %}
+                        {% else %}
+                            Sin registro previo
+                        {% endif %}
+                    </small>
+                </div>
+                <div class="icon-box icon-box-neon">
+                    <i class="bi bi-activity"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fila Principal: Mis Rutinas + Metas y Bitácora -->
+<div class="row g-4">
+    <!-- Columna Izquierda: Mis Rutinas -->
+    <div class="col-lg-6" id="seccion-rutinas">
+        <div class="card card-olympus p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                <h5 class="fw-bold mb-0"><i class="bi bi-trophy-fill text-neon me-2"></i>Mis Rutinas de Entrenamiento</h5>
+                <span class="badge bg-black border border-secondary text-secondary">{{ rutinas.count }} guardadas</span>
+            </div>
+
+            {% for rutina in rutinas %}
+                <div class="p-3 mb-3 rounded border border-secondary border-opacity-50" style="background-color: #07070a;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold text-neon mb-0">{{ rutina.nombre_rutina }}</h6>
+                        <span class="badge badge-neon-outline">
+                            {{ rutina.rutinaejercicio_set.count }} ejercicios
+                        </span>
+                    </div>
+                    {% if rutina.descripcion %}
+                        <p class="text-secondary small mb-2">{{ rutina.descripcion }}</p>
+                    {% endif %}
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        {% for item in rutina.rutinaejercicio_set.all|slice:":4" %}
+                            <span class="badge bg-black text-light border border-secondary fw-normal">
+                                {{ item.ejercicio.nombre_ejercicio }} ({{ item.series }}x{{ item.repeticiones }})
+                            </span>
+                        {% empty %}
+                            <span class="text-secondary small fst-italic">Sin ejercicios asignados aún.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="text-center py-4 px-3 rounded border border-secondary border-opacity-50" style="background-color: #07070a;">
+                    <i class="bi bi-clipboard2-plus fs-1 text-neon d-block mb-2"></i>
+                    <h6 class="fw-semibold mb-1">Aún no tienes rutinas creadas</h6>
+                    <p class="text-secondary small mb-0">Organiza tus días de entrenamiento asignando ejercicios del catálogo oficial.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Metas Activas + Últimas Sesiones -->
+    <div class="col-lg-6">
+        <!-- Metas Activas -->
+        <div class="card card-olympus p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                <h5 class="fw-bold mb-0"><i class="bi bi-bullseye text-neon me-2"></i>Metas Activas</h5>
+                <span class="badge bg-black border border-secondary text-secondary">{{ metas|length }} en curso</span>
+            </div>
+
+            {% for item in metas %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold">{{ item.meta.descripcion_meta }}</span>
+                        <span class="text-neon fw-bold">{{ item.meta.valor_actual }} / {{ item.meta.valor_objetivo }} ({{ item.porcentaje }}%)</span>
+                    </div>
+                    <div class="progress bg-black" style="height: 8px;">
+                        <div class="progress-bar progress-neon barra-meta" role="progressbar" data-progreso="{{ item.porcentaje }}"></div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="text-center py-3 rounded border border-secondary border-opacity-25" style="background-color: #07070a;">
+                    <p class="text-secondary small mb-0"><i class="bi bi-flag text-neon me-1"></i>Aún no tienes metas registradas. Define un objetivo de peso o fuerza para medir tu avance.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Últimas Sesiones -->
+        <div class="card card-olympus p-4" id="seccion-sesiones">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-info me-2"></i>Bitácora de Últimas Sesiones</h5>
+                <span class="badge bg-black border border-secondary text-secondary">Recientes</span>
+            </div>
+
+            {% for s in sesiones_recientes %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <strong class="d-block small">{{ s.rutina.nombre_rutina|default:"Entrenamiento Libre" }}</strong>
+                        <small class="text-secondary"><i class="bi bi-calendar3 me-1"></i>{{ s.fecha_sesion }}</small>
+                    </div>
+                    <span class="badge badge-neon-outline">
+                        {{ s.duracion_horas }} hrs
+                    </span>
+                </div>
+            {% empty %}
+                <div class="text-center py-3 rounded border border-secondary border-opacity-25" style="background-color: #07070a;">
+                    <p class="text-secondary small mb-0"><i class="bi bi-journal-x me-1"></i>Aún no hay entrenamientos registrados en tu historial.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.barra-meta').forEach(barra => {
+        barra.style.width = (barra.dataset.progreso || 0) + '%';
+    });
+</script>
+{% endblock %}
+<button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevaRutina">
+    <i class="bi bi-plus-circle me-1"></i> Nueva Rutina
+</button>
+<button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalRegistrarSesion">
+    <i class="bi bi-stopwatch me-1"></i> Registrar Sesión
+</button>
+
+<button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevaRutina">
+    <i class="bi bi-plus-circle me-1"></i> Nueva Rutina
+</button>
+<button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalRegistrarSesion">
+    <i class="bi bi-stopwatch me-1"></i> Registrar Sesión
+</button>
+<!-- MODAL: NUEVA RUTINA -->
+<div class="modal fade" id="modalNuevaRutina" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #0d0d12; border: 1px solid rgba(200,0,255,0.35);">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title text-white fw-bold">
+                    <i class="bi bi-trophy-fill me-2" style="color: #c800ff;"></i>Nueva Rutina
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{% url 'crear_rutina' %}" class="mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                    {% csrf_token %}
+                    <h6 class="text-white small text-uppercase fw-bold mb-2">1. Crear Rutina</h6>
+                    <div class="mb-2">
+                        <input type="text" name="nombre_rutina" class="form-control bg-dark text-white border-secondary" placeholder="Ej. Pierna y Glúteo" required>
+                    </div>
+                    <div class="mb-3">
+                        <textarea name="descripcion" rows="2" class="form-control bg-dark text-white border-secondary" placeholder="Notas u objetivo..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-neon w-100 fw-semibold">Guardar Rutina</button>
+                </form>
+
+                {% if rutinas %}
+                <form method="POST" action="{% url 'agregar_ejercicio_rutina' %}">
+                    {% csrf_token %}
+                    <h6 class="text-white small text-uppercase fw-bold mb-2">2. Añadir Ejercicio a Rutina</h6>
+                    <div class="mb-2">
+                        <select name="rutina_id" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="">-- Selecciona tu rutina --</option>
+                            {% for r in rutinas %}
+                            <option value="{{ r.id }}">{{ r.nombre_rutina }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <select name="ejercicio_id" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="">-- Selecciona ejercicio --</option>
+                            {% for ej in ejercicios %}
+                            <option value="{{ ej.id }}">[{{ ej.grupo_muscular }}] {{ ej.nombre_ejercicio }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="text-secondary small">Series</label>
+                            <input type="number" name="series" value="4" min="1" class="form-control bg-dark text-white border-secondary" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-secondary small">Repeticiones</label>
+                            <input type="number" name="repeticiones" value="12" min="1" class="form-control bg-dark text-white border-secondary" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-light w-100">Agregar Ejercicio</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: REGISTRAR SESIÓN -->
+<div class="modal fade" id="modalRegistrarSesion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #0d0d12; border: 1px solid rgba(200,0,255,0.35);">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title text-white fw-bold">
+                    <i class="bi bi-stopwatch-fill me-2" style="color: #c800ff;"></i>Registrar Entrenamiento
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'registrar_sesion' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Rutina realizada (opcional)</label>
+                        <select name="rutina_id" class="form-select bg-dark text-white border-secondary">
+                            <option value="">-- Entrenamiento libre --</option>
+                            {% for r in rutinas %}
+                            <option value="{{ r.id }}">{{ r.nombre_rutina }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Duración (minutos)</label>
+                        <input type="number" name="duracion_minutos" value="60" min="5" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-secondary small">Notas de la sesión</label>
+                        <textarea name="notas" rows="3" class="form-control bg-dark text-white border-secondary" placeholder="Ej. 4 series de sentadilla libre, buen ritmo..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-neon fw-semibold">Guardar Sesión</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

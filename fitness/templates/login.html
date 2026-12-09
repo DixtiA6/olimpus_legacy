@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card card-olympus p-4 shadow">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">OLYMPUS LEGACY</h2>
+                <p class="text-secondary small">Determinación y Disciplina</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="alert alert-danger small">Usuario o contraseña incorrectos.</div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" name="username" class="form-control bg-dark text-light border-secondary" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" name="password" class="form-control bg-dark text-light border-secondary" required>
+                </div>
+                <button type="submit" class="btn btn-olympus w-100 py-2 fw-bold">Iniciar Sesión</button>
+            </form>
+            <hr class="border-secondary my-4">
+            <p class="text-center small mb-0">¿Aún no tienes cuenta? <a href="{% url 'registro' %}" class="text-info">Regístrate aquí</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

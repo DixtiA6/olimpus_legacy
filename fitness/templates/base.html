@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Legacy | Gestión Fitness</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #050507;
+            --bg-card: #0c0c10;
+            --bg-inner: #07070a;
+            --border-subtle: #1c1c24;
+            --neon-purple: #c800ff;
+            --neon-purple-soft: #df66ff;
+            --neon-glow: rgba(200, 0, 255, 0.45);
+        }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at top right, rgba(200, 0, 255, 0.09), transparent 42%);
+            color: #f4f4f8;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .navbar-olympus {
+            background-color: #08080b;
+            border-bottom: 1px solid #262630;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+        }
+        .navbar-admin {
+            background: linear-gradient(90deg, #060608 0%, #14051c 100%);
+            border-bottom: 2px solid var(--neon-purple);
+            box-shadow: 0 4px 25px rgba(200, 0, 255, 0.25);
+        }
+        .card-olympus {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #f4f4f8;
+            border-radius: 14px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-olympus:hover {
+            border-color: rgba(200, 0, 255, 0.45);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7), 0 0 18px rgba(200, 0, 255, 0.12);
+        }
+        .kpi-card:hover {
+            transform: translateY(-3px);
+        }
+        .card-admin-neon {
+            background: linear-gradient(135deg, #09090d 0%, #160621 100%);
+            border: 1px solid var(--neon-purple);
+            box-shadow: 0 0 22px rgba(200, 0, 255, 0.18);
+            color: #f4f4f8;
+            border-radius: 14px;
+        }
+        .text-neon {
+            color: var(--neon-purple-soft) !important;
+            text-shadow: 0 0 10px rgba(200, 0, 255, 0.5);
+        }
+        .badge-neon {
+            background-color: var(--neon-purple);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--neon-glow);
+        }
+        .badge-neon-outline {
+            background-color: rgba(200, 0, 255, 0.12);
+            color: var(--neon-purple-soft);
+            border: 1px solid var(--neon-purple);
+        }
+        .btn-olympus, .btn-neon {
+            background: linear-gradient(135deg, #b800eb, #7b00ff);
+            color: #ffffff;
+            border: 1px solid #d94dff;
+            border-radius: 8px;
+            font-weight: 600;
+            box-shadow: 0 0 14px rgba(200, 0, 255, 0.35);
+            transition: all 0.2s ease;
+        }
+        .btn-olympus:hover, .btn-neon:hover {
+            background: linear-gradient(135deg, #d01aff, #9500ff);
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(200, 0, 255, 0.65);
+        }
+        .alert-olympus {
+            background-color: #0e0a14;
+            border: 1px solid #3c1752;
+            border-left: 4px solid var(--neon-purple);
+            color: #f0e6f7;
+            border-radius: 10px;
+        }
+        .table-olympus { color: #f4f4f8; }
+        .table-olympus th { background-color: #111117; color: var(--neon-purple-soft); border-color: var(--border-subtle); }
+        .table-olympus td { background-color: var(--bg-card); color: #f4f4f8; border-color: var(--border-subtle); }
+        .avatar-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #272733, #15151c);
+            border: 2px solid #48485c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .avatar-neon {
+            background: linear-gradient(135deg, #c800ff, #5e00b8);
+            border: 2px solid #eb8aff;
+            color: #ffffff;
+            box-shadow: 0 0 18px var(--neon-glow);
+        }
+        .icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .icon-box-neon {
+            background-color: rgba(200, 0, 255, 0.14);
+            color: var(--neon-purple-soft);
+            border: 1px solid rgba(200, 0, 255, 0.35);
+            box-shadow: 0 0 12px rgba(200, 0, 255, 0.2);
+        }
+        .progress-neon {
+            background-color: var(--neon-purple);
+            box-shadow: 0 0 10px var(--neon-glow);
+        }
+    </style>
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg navbar-dark {% if user.perfil.rol == 'administrador' or user.is_superuser %}navbar-admin{% else %}navbar-olympus{% endif %} px-4 py-2 mb-4">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'dashboard' %}">
+            <i class="bi bi-shield-shaded text-neon"></i>
+            <span>OLYMPUS LEGACY</span>
+            {% if user.perfil.rol == 'administrador' or user.is_superuser %}
+                <span class="badge badge-neon" style="font-size: 0.65rem; letter-spacing: 0.6px;">ADMIN</span>
+            {% endif %}
+        </a>
+        <div class="navbar-nav me-auto ms-3 gap-1">
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active fw-semibold text-white{% endif %}" href="{% url 'dashboard' %}">
+                <i class="bi bi-grid-1x2-fill me-1"></i> Panel Principal
+            </a>
+            {% if user.perfil.rol == 'entrenador' or user.perfil.rol == 'administrador' or user.is_superuser %}
+                <a class="nav-link text-info fw-semibold {% if request.resolver_match.url_name == 'panel_entrenador' %}text-decoration-underline{% endif %}" href="{% url 'panel_entrenador' %}">
+                    <i class="bi bi-trophy-fill me-1"></i> Área Entrenador
+                </a>
+            {% endif %}
+            {% if user.perfil.rol == 'recepcionista' or user.perfil.rol == 'administrador' or user.is_superuser %}
+                <a class="nav-link text-success fw-semibold {% if request.resolver_match.url_name == 'panel_recepcion' %}text-decoration-underline{% endif %}" href="{% url 'panel_recepcion' %}">
+                    <i class="bi bi-door-open-fill me-1"></i> Recepción
+                </a>
+            {% endif %}
+            {% if user.perfil.rol == 'soporte' or user.perfil.rol == 'soporte_tecnico' or user.perfil.rol == 'administrador' or user.is_superuser %}
+                <a class="nav-link text-warning fw-semibold {% if request.resolver_match.url_name == 'panel_soporte' %}text-decoration-underline{% endif %}" href="{% url 'panel_soporte' %}">
+                    <i class="bi bi-cpu-fill me-1"></i> Soporte Técnico
+                </a>
+            {% endif %}
+            {% if user.perfil.rol == 'administrador' or user.is_superuser %}
+                <a class="nav-link text-neon fw-bold {% if request.resolver_match.url_name == 'panel_admin' %}text-decoration-underline{% endif %}" href="{% url 'panel_admin' %}">
+                    <i class="bi bi-sliders2 me-1"></i> Administración
+                </a>
+            {% endif %}
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <div class="text-end d-none d-sm-block">
+                <span class="text-light small d-block lh-1"><strong>{{ user.first_name|default:user.username }} {{ user.last_name }}</strong></span>
+                {% if user.perfil.rol == 'administrador' or user.is_superuser %}
+                    <small class="text-neon" style="font-size: 0.72rem;">● Privilegios de Administrador</small>
+                {% else %}
+                    <small class="text-secondary" style="font-size: 0.72rem;">● {{ user.perfil.get_rol_display }}</small>
+                {% endif %}
+            </div>
+            <form method="post" action="{% url 'logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-box-arrow-right me-1"></i> Salir
+                </button>
+            </form>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container pb-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-olympus alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
+                    <i class="bi bi-stars text-neon"></i>
+                    <div>{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
